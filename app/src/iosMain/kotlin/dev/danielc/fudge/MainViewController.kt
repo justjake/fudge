@@ -8,6 +8,7 @@ import dev.danielc.fudge.screens.MainNav
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
+import platform.Foundation.NSProcessInfo
 
 @CalledFromNative
 @Suppress("unused")
@@ -25,5 +26,8 @@ private fun App() {
             Runtime.refreshManifests()
             Runtime.refreshConnectableDevices()
         }
+        // Debug builds open FUDGE_START_ROUTE (for example "settings") at launch.
+        val route = NSProcessInfo.processInfo.environment["FUDGE_START_ROUTE"] as? String
+        if (BuildInfo.isDebug && !route.isNullOrEmpty()) navController.navigate(route)
     }
 }

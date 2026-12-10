@@ -27,13 +27,9 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.material3.ripple
@@ -86,6 +82,7 @@ import dev.danielc.fudge.NativeRuntime
 import dev.danielc.fudge.SortBy
 import dev.danielc.fudge.StorageInfo
 import dev.danielc.fudge.longToFileSize
+import dev.danielc.fudge.ui.DynamicScaffold
 import dev.danielc.fudge.ui.theme.FudgeRippleConfig
 import dev.danielc.fudge.ui.theme.FudgeTheme
 import kotlinx.coroutines.CoroutineScope
@@ -106,6 +103,7 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
+import com.mohamedrejeb.calf.ui.button.AdaptiveIconButton
 
 private fun bitmapFromColor(
     color: Color,
@@ -538,7 +536,7 @@ fun Gallery(modifier: Modifier = Modifier, model: GalleryViewModel, onItemClick:
             }
             Spacer(Modifier.weight(0.5f))
             if (model.isRemoteFilesystem) {
-                IconButton(onClick = {
+                AdaptiveIconButton(onClick = {
                     showBackupDialog()
                     haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                 }) {
@@ -550,7 +548,7 @@ fun Gallery(modifier: Modifier = Modifier, model: GalleryViewModel, onItemClick:
                     )
                 }
             }
-            IconButton(onClick = {
+            AdaptiveIconButton(onClick = {
                 model.setSelected(!showDeselect)
                 showDeselect = !showDeselect
                 haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
@@ -562,7 +560,7 @@ fun Gallery(modifier: Modifier = Modifier, model: GalleryViewModel, onItemClick:
                     contentDescription = null
                 )
             }
-            IconButton(onClick = {
+            AdaptiveIconButton(onClick = {
                 displayType = if (displayType == DisplayType.THUMBNAILS) DisplayType.VERTICAL_TABLE else DisplayType.THUMBNAILS
                 haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
             }) {
@@ -573,7 +571,7 @@ fun Gallery(modifier: Modifier = Modifier, model: GalleryViewModel, onItemClick:
                     contentDescription = null
                 )
             }
-            IconButton(onClick = {
+            AdaptiveIconButton(onClick = {
                 model.setSortBy(if (userSortBy == SortBy.NEWEST_FIRST) SortBy.OLDEST_FIRST else SortBy.NEWEST_FIRST)
                 haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
             }) {
@@ -719,22 +717,9 @@ fun PreviewGalleryScreen(navController: NavHostController = rememberNavControlle
         override suspend fun fulfillMetadata(file: ObjectHandle) {}
     }
     return FudgeTheme {
-        Scaffold(
-            topBar = {
-                TopAppBar(
-                    colors = TopAppBarDefaults.topAppBarColors(),
-                    title = {
-                        Text("Gallery")
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = {
-                            navController.navigateUp()
-                        }) {
-                            Icon(painterResource(Res.drawable.outline_arrow_back_24), contentDescription = null)
-                        }
-                    },
-                )
-            },
+        DynamicScaffold(
+            topTitle = "Gallery",
+            onBackPressed = { navController.navigateUp() },
         ) { innerPadding ->
             Gallery(Modifier.padding(innerPadding), model)
         }

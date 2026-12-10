@@ -6,12 +6,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +30,9 @@ import kotlinx.serialization.json.put
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import fantasyfudge.app.generated.resources.*
+import com.mohamedrejeb.calf.ui.progress.AdaptiveCircularProgressIndicator
+import dev.danielc.fudge.ui.AdaptiveTextButton
+import dev.danielc.fudge.ui.FudgeTextField
 
 data class BugReport(
     val version: String = BuildInfo.version,
@@ -95,7 +95,7 @@ fun BugReportDialog(dismiss: () -> Unit = {}, finished: () -> Unit = {}, report:
         title = stringResource(Res.string.report_a_bug_to_daniel),
         icon = {
             if (isWorking) {
-                CircularProgressIndicator(modifier = Modifier
+                AdaptiveCircularProgressIndicator(modifier = Modifier
                     .padding(end = 16.dp)
                     .size(24.dp))
             } else {
@@ -110,7 +110,7 @@ fun BugReportDialog(dismiss: () -> Unit = {}, finished: () -> Unit = {}, report:
             }
         },
         actionButtons = {
-            TextButton(onClick = {
+            AdaptiveTextButton(onClick = {
                 CoroutineScope(Dispatchers.IO).launch {
                     isWorking = true
                     try {
@@ -130,7 +130,7 @@ fun BugReportDialog(dismiss: () -> Unit = {}, finished: () -> Unit = {}, report:
         },
         content = {
             Column(Modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                TextField(modifier = Modifier.fillMaxWidth(),
+                FudgeTextField(modifier = Modifier.fillMaxWidth(),
                     leadingIcon = {
                         Icon(painterResource(Res.drawable.outline_info_24), contentDescription = null)
                     },
@@ -164,7 +164,7 @@ fun FeedbackDialog(dismiss: () -> Unit = {}, finished: () -> Unit = dismiss, rep
         title = stringResource(Res.string.report_feedback_to_daniel),
         icon = {
             if (isWorking) {
-                CircularProgressIndicator(modifier = Modifier
+                AdaptiveCircularProgressIndicator(modifier = Modifier
                     .padding(end = 16.dp)
                     .size(24.dp))
             } else {
@@ -179,7 +179,7 @@ fun FeedbackDialog(dismiss: () -> Unit = {}, finished: () -> Unit = dismiss, rep
             }
         },
         actionButtons = {
-            TextButton(onClick = {
+            AdaptiveTextButton(onClick = {
                 CoroutineScope(Dispatchers.IO).launch {
                     isWorking = true
                     try {
@@ -198,7 +198,7 @@ fun FeedbackDialog(dismiss: () -> Unit = {}, finished: () -> Unit = dismiss, rep
         },
         content = {
             Column(Modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                TextField(
+                FudgeTextField(
                     modifier = Modifier.fillMaxWidth(),
                     leadingIcon = {
                         Icon(painterResource(Res.drawable.outline_info_24), contentDescription = null)

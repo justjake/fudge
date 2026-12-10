@@ -25,17 +25,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -121,6 +116,13 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.round
 import kotlin.time.Duration.Companion.milliseconds
+import com.mohamedrejeb.calf.ui.button.AdaptiveButton
+import com.mohamedrejeb.calf.ui.button.AdaptiveIconButton
+import dev.danielc.fudge.ui.FudgeLinearProgressIndicator
+import com.mohamedrejeb.calf.ui.toggle.AdaptiveSwitch
+import dev.danielc.fudge.ui.FudgeTextField
+import dev.danielc.fudge.ui.fudgeCardElevation
+import dev.danielc.fudge.ui.fudgeCardShape
 
 data class DashboardState(
     val widgets: List<Widget> = emptyList(),
@@ -245,9 +247,9 @@ private fun PreviewDashboardCamera() {
     ) }
     return FudgeTheme {
         DynamicScaffold(topBar = {}, navBarItems = listOf(
-            DynamicScaffoldNavBarItem(label = { Text("Dashboard") }, onClick = {}, icon = { Icon(painterResource(Res.drawable.outline_home_24), contentDescription = null) }, selected = true),
-            DynamicScaffoldNavBarItem(label = { Text("Gallery") }, onClick = {}, icon = { Icon(painterResource(Res.drawable.outline_photo_library_24), contentDescription = null) }, selected = false),
-            DynamicScaffoldNavBarItem(label = { Text("Liveview") }, onClick = {}, icon = { Icon(painterResource(Res.drawable.outline_smart_display_24), contentDescription = null) }, selected = false),
+            DynamicScaffoldNavBarItem(title = "Dashboard", iosSymbol = "house", onClick = {}, icon = { Icon(painterResource(Res.drawable.outline_home_24), contentDescription = null) }, selected = true),
+            DynamicScaffoldNavBarItem(title = "Gallery", iosSymbol = "photo.on.rectangle", onClick = {}, icon = { Icon(painterResource(Res.drawable.outline_photo_library_24), contentDescription = null) }, selected = false),
+            DynamicScaffoldNavBarItem(title = "Liveview", iosSymbol = "play.rectangle", onClick = {}, icon = { Icon(painterResource(Res.drawable.outline_smart_display_24), contentDescription = null) }, selected = false),
         )) { innerPadding ->
             Dashboard(Modifier.padding(innerPadding), state)
         }
@@ -303,7 +305,7 @@ private fun PreviewDashboardBuds() {
 
 @Composable fun BoxScope.PaneProgressbar(progress: Float) {
     Box(Modifier.fillMaxWidth().align(Alignment.BottomStart).background(MaterialTheme.colorScheme.inversePrimary)) {
-        LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().padding(5.dp))
+        FudgeLinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().padding(5.dp))
     }
 }
 
@@ -369,12 +371,15 @@ private fun SettingsDialog(model: DashboardModel, close: () -> Unit = {}) {
     }) {
         Card(modifier = Modifier
             .fillMaxWidth()
-            .fillMaxHeight(0.5f), shape = RoundedCornerShape(16.dp),) {
+            .fillMaxHeight(0.5f),
+            shape = fudgeCardShape(RoundedCornerShape(16.dp)),
+            elevation = fudgeCardElevation(),
+        ) {
             Column(Modifier
                 .fillMaxSize()
                 .padding(10.dp)) {
                 var terminalCommand by remember { mutableStateOf("help") }
-                TextField(
+                FudgeTextField(
                     leadingIcon = {
                         Icon(painterResource(Res.drawable.baseline_terminal_24), contentDescription = null)
                     },
@@ -382,7 +387,7 @@ private fun SettingsDialog(model: DashboardModel, close: () -> Unit = {}) {
                     onValueChange = { terminalCommand = it },
                     label = { Text(stringResource(Res.string.terminal_command)) }
                 )
-                Button(onClick = {model.runCommand(terminalCommand)}) {
+                AdaptiveButton(onClick = {model.runCommand(terminalCommand)}) {
                     Text(stringResource(Res.string.execute))
                 }
             }
@@ -397,7 +402,8 @@ private fun DropdownDialog(close: () -> Unit = {}, comboboxSetting: Widget.Combo
     }) {
         Card(modifier = Modifier
             .fillMaxWidth()
-            .fillMaxHeight(0.5f)) {
+            .fillMaxHeight(0.5f), elevation = fudgeCardElevation(),
+        ) {
             Text(comboboxSetting.args.title, modifier = Modifier.padding(10.dp))
             LazyColumn {
                 itemsIndexed(comboboxSetting.options) { i, item ->
@@ -466,16 +472,16 @@ private fun OverviewPane(state: DashboardState, model: DashboardModel, showSetti
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                IconButton(onClick = showSettings) {
+                AdaptiveIconButton(onClick = showSettings) {
                     Icon(painterResource(Res.drawable.baseline_settings_24), contentDescription = null)
                 }
                 Spacer(Modifier.weight(1f))
-                Button(onClick = { model.save() }, modifier = Modifier, enabled = !state.isSaved) {
+                AdaptiveButton(onClick = { model.save() }, modifier = Modifier, enabled = !state.isSaved) {
                     Icon(painterResource(Res.drawable.outline_save_24), contentDescription = null)
                     Spacer(Modifier.width(2.dp))
                     Text(if (state.isSaved) stringResource(Res.string.saved) else stringResource(Res.string.save))
                 }
-                Button(onClick = { model.disconnect() }, modifier = Modifier, colors = errorButtonColors()) {
+                AdaptiveButton(onClick = { model.disconnect() }, modifier = Modifier, colors = errorButtonColors()) {
                     Icon(painterResource(Res.drawable.outline_close_24), contentDescription = null)
                     Spacer(Modifier.width(2.dp))
                     Text(stringResource(Res.string.disconnect))
@@ -504,7 +510,7 @@ private fun CardPane(e: StorageInfo, model: DashboardModel) {
                 Spacer(Modifier.weight(1f))
                 if (e.sizeBytes != null && e.usedBytes != null) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        LinearProgressIndicator(progress = { e.usedBytes.toFloat() / e.sizeBytes })
+                        FudgeLinearProgressIndicator(progress = { e.usedBytes.toFloat() / e.sizeBytes })
                         val percent = ((e.usedBytes.toFloat() / e.sizeBytes) * 100).toInt()
                         Text(
                             "${percent}% of ${longToFileSize(e.sizeBytes)} used",
@@ -515,7 +521,7 @@ private fun CardPane(e: StorageInfo, model: DashboardModel) {
                 if (e.currentStatus != null) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(e.currentStatus, fontStyle = FontStyle.Italic, textAlign = TextAlign.Center)
-                        if (e.currentProgress != null) LinearProgressIndicator(progress = { e.currentProgress.toFloat() / 100 })
+                        if (e.currentProgress != null) FudgeLinearProgressIndicator(progress = { e.currentProgress.toFloat() / 100 })
                     }
                 }
             }
@@ -698,7 +704,7 @@ fun Dashboard(modifier: Modifier = Modifier, model: DashboardModel) {
                     is Widget.BooleanWidget -> {
                         PaneState(PaneState.Color.NEUTRAL, content = {
                             Text(pane.args.title, style = MaterialTheme.typography.titleSmall)
-                            Switch(pane.value,
+                            AdaptiveSwitch(pane.value,
                                 onCheckedChange = {
                                     model.updateSettingPane(pane.copy(value = !pane.value))
                                 }
@@ -737,7 +743,7 @@ fun Dashboard(modifier: Modifier = Modifier, model: DashboardModel) {
                     }
                     is Widget.IntWidget -> {
                         PaneState(PaneState.Color.NEUTRAL, content = {
-                            TextField(
+                            FudgeTextField(
                                 leadingIcon = {
                                     Icon(painterResource(Res.drawable.outline_numbers_24), contentDescription = null)
                                 },
@@ -759,7 +765,7 @@ fun Dashboard(modifier: Modifier = Modifier, model: DashboardModel) {
                                 Box(modifier = Modifier.fillMaxWidth()) {
                                     Text(pane.args.title, modifier = Modifier.align(Alignment.CenterStart), style = MaterialTheme.typography.titleSmall)
                                     if (pane.showRefreshButton) {
-                                        IconButton(onClick = { model.updateSettingPane(pane) }, modifier = Modifier.align(Alignment.CenterEnd).size(25.dp)) {
+                                        AdaptiveIconButton(onClick = { model.updateSettingPane(pane) }, modifier = Modifier.align(Alignment.CenterEnd).size(25.dp)) {
                                             Icon(painterResource(Res.drawable.outline_refresh_24), contentDescription = "Refresh")
                                         }
                                     }

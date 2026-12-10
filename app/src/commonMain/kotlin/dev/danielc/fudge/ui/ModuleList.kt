@@ -17,12 +17,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
@@ -49,6 +47,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import kotlin.time.Duration.Companion.milliseconds
+import com.mohamedrejeb.calf.ui.button.AdaptiveButton
 
 val dummyManifestList: List<ModuleManifest> = listOf(
     ModuleManifest(name = "libfuji", description = "libfuji", targets = listOf(ModuleManifest.Target(deviceId = Device.PROFESSIONAL_CAMERA, "Fujifilm", "All Fujifilm cameras", listOf("x-t1", "x-t2", "x-t3", "x-t4", "x-t5"))), isDraft = true),
@@ -158,11 +157,11 @@ fun AddModuleManifestDialog(dismiss: () -> Unit = {}) {
             )
         },
         actionButtons = {
-            TextButton(onClick = {  }) { Text("Cancel") }
+            AdaptiveTextButton(onClick = {  }) { Text("Cancel") }
         },
         content = {
             Column(Modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Button(onClick = {}) {
+                AdaptiveButton(onClick = {}) {
                     Text("Select module file")
                 }
             }

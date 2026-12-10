@@ -17,13 +17,8 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -42,10 +37,12 @@ import dev.danielc.fudge.FileMetadata
 import dev.danielc.fudge.MimeType
 import dev.danielc.fudge.StorageInfo
 import dev.danielc.fudge.longToFileSize
+import dev.danielc.fudge.ui.DynamicScaffold
 import dev.danielc.fudge.ui.theme.FudgeTheme
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import org.jetbrains.compose.resources.painterResource
+import dev.danielc.fudge.ui.FudgeLinearProgressIndicator
 
 data class LiveFeedItem(
     val handle: ObjectHandle,
@@ -114,7 +111,7 @@ fun LiveFeed(modifier: Modifier = Modifier, model: LiveFeedModel) {
                         }
                     }
                     if (obj.progress != null) {
-                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), progress = { obj.progress / 100.0f })
+                        FudgeLinearProgressIndicator(modifier = Modifier.fillMaxWidth(), progress = { obj.progress / 100.0f })
                     }
                 }
             }
@@ -132,22 +129,9 @@ fun PreviewLiveFeed(navController: NavHostController = rememberNavController()) 
     model.setItem(LiveFeedItem(ObjectHandle(1), null, 40))
     
     return FudgeTheme {
-        Scaffold(
-            topBar = {
-                TopAppBar(
-                    colors = TopAppBarDefaults.topAppBarColors(),
-                    title = {
-                        Text("Downloads")
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = {
-                            navController.navigateUp()
-                        }) {
-                            Icon(painterResource(Res.drawable.outline_arrow_back_24), contentDescription = null)
-                        }
-                    },
-                )
-            },
+        DynamicScaffold(
+            topTitle = "Downloads",
+            onBackPressed = { navController.navigateUp() },
         ) { innerPadding ->
             LiveFeed(Modifier.padding(innerPadding), model = model)
         }

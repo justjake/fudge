@@ -16,20 +16,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BottomSheetScaffold
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -69,6 +61,8 @@ import dev.danielc.fudge.FileMetadata
 import dev.danielc.fudge.MimeType
 import dev.danielc.fudge.NativeRuntime
 import dev.danielc.fudge.longToFileSize
+import dev.danielc.fudge.ui.DynamicScaffold
+import dev.danielc.fudge.ui.DynamicScaffoldTopBarAction
 import dev.danielc.fudge.ui.theme.FudgeTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -83,6 +77,11 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.DurationUnit
 import kotlin.time.TimeSource
 import fantasyfudge.app.generated.resources.*
+import com.mohamedrejeb.calf.ui.button.AdaptiveButton
+import dev.danielc.fudge.ui.FudgeLinearProgressIndicator
+import com.mohamedrejeb.calf.ui.dialog.AdaptiveAlertDialog
+import dev.danielc.fudge.ui.fudgeCardElevation
+import dev.danielc.fudge.ui.fudgeCardShape
 
 private const val MAX_BUFFER_SIZE = 10 * 1000000
 
@@ -323,36 +322,17 @@ fun Viewer(modifier: Modifier = Modifier, state: ViewerState, switchTo: (ObjectH
     val filename = state.metadata?.filename ?: "File"
 
     if (state.isError) {
-        AlertDialog(
+        AdaptiveAlertDialog(
+            title = "Error",
+            text = state.errorMessage ?: "Unknown error",
+            confirmText = "Exit",
+            onConfirm = close,
+            onDismiss = close,
             properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
             containerColor = MaterialTheme.colorScheme.errorContainer,
-            title = {
-                Text(text = "Error", color = MaterialTheme.colorScheme.onErrorContainer)
-            },
-            text = {
-                Text(state.errorMessage ?: "Unknown error", color = MaterialTheme.colorScheme.onErrorContainer)
-            },
-            onDismissRequest = {
-                close()
-            },
-//            dismissButton = {
-//                TextButton(
-//                    onClick = {
-//                        close()
-//                    }
-//                ) {
-//                    Text("Open in default app")
-//                }
-//            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        close()
-                    }
-                ) {
-                    Text("Exit")
-                }
-            }
+            titleContentColor = MaterialTheme.colorScheme.onErrorContainer,
+            textContentColor = MaterialTheme.colorScheme.onErrorContainer,
+            materialConfirmButton = { TextButton(onClick = close) { Text("Exit") } },
         )
     } else if (state.isLoading && state.showLoadDialog) {
         val text = "Downloading " + when (MimeType.fromString(state.metadata?.mimeType)) {
@@ -364,12 +344,13 @@ fun Viewer(modifier: Modifier = Modifier, state: ViewerState, switchTo: (ObjectH
         Dialog(onDismissRequest = { cancel() }, properties = DialogProperties(dismissOnBackPress = true, dismissOnClickOutside = false) ) {
             Card(modifier = Modifier
                 .padding(16.dp),
-                shape = RoundedCornerShape(16.dp),
+                shape = fudgeCardShape(RoundedCornerShape(16.dp)),
+                elevation = fudgeCardElevation(),
             ) {
                 Box {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(text, style = MaterialTheme.typography.titleLarge)
-                        LinearProgressIndicator(
+                        FudgeLinearProgressIndicator(
                             modifier = Modifier.fillMaxWidth(),
                             color = MaterialTheme.colorScheme.primary,
                             progress = { state.currentDownloadProgress.toFloat() / 100 }
@@ -385,7 +366,7 @@ fun Viewer(modifier: Modifier = Modifier, state: ViewerState, switchTo: (ObjectH
                                     color = MaterialTheme.colorScheme.tertiary)
                             } else { Spacer(Modifier.weight(1f)) }
                         }
-                        Button(onClick = {
+                        AdaptiveButton(onClick = {
                             cancel()
                         }) {
                             Text("Cancel")
@@ -574,42 +555,27 @@ fun ViewerScreen(state: ViewerState?, switchTo: (ObjectHandle) -> Unit, close: (
         BackHandler {
             close()
         }
-        Scaffold(
-            topBar = {
-                TopAppBar(
-                    colors = TopAppBarDefaults.topAppBarColors(),
-                    title = {
-                        Text(state?.metadata?.filename ?: "File")
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = {
-                            close()
-                        }) {
-                            Icon(
-                                painter = painterResource(Res.drawable.outline_arrow_back_24),
-                                contentDescription = null
-                            )
-                        }
-                    },
-                    actions = {
-                        if (state != null) {
-                            if (state.showSaveButton) {
-                                IconButton(onClick = save, enabled = !state.hasSaved) {
-                                    Icon(
-                                        painter = painterResource(Res.drawable.outline_save_24),
-                                        contentDescription = "Save"
-                                    )
-                                }
-                            }
-                            IconButton(onClick = share) {
-                                Icon(
-                                    painter = painterResource(Res.drawable.baseline_share_24),
-                                    contentDescription = "Share"
-                                )
-                            }
-                        }
-                    },
-                )
+        DynamicScaffold(
+            topTitle = state?.metadata?.filename ?: "File",
+            onBackPressed = close,
+            topActions = buildList {
+                if (state != null) {
+                    if (state.showSaveButton) {
+                        add(DynamicScaffoldTopBarAction(
+                            Res.drawable.outline_save_24,
+                            "square.and.arrow.down",
+                            "Save",
+                            enabled = !state.hasSaved,
+                            onClick = save,
+                        ))
+                    }
+                    add(DynamicScaffoldTopBarAction(
+                        Res.drawable.baseline_share_24,
+                        "square.and.arrow.up",
+                        "Share",
+                        onClick = share,
+                    ))
+                }
             },
         ) { innerPadding ->
             if (state != null) {

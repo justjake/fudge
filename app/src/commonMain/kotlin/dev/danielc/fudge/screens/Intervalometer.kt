@@ -13,12 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -38,6 +33,7 @@ import fantasyfudge.app.generated.resources.*
 import dev.danielc.fudge.BackgroundViewModel
 import dev.danielc.fudge.Command
 import dev.danielc.fudge.ModuleInstance
+import dev.danielc.fudge.ui.DynamicScaffold
 import dev.danielc.fudge.ui.PreviewTabletDark
 import dev.danielc.fudge.ui.theme.FudgeTheme
 import dev.danielc.fudge.ui.theme.errorIconButtonColors
@@ -54,6 +50,8 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import com.mohamedrejeb.calf.ui.button.AdaptiveIconButton
+import dev.danielc.fudge.ui.FudgeTextField
 
 class ModuleIntervalometerModel(val module: ModuleInstance): IntervalometerModel() {
     override suspend fun runCommand(cmd: Command) {
@@ -110,7 +108,7 @@ fun Intervalometer(modifier: Modifier = Modifier, model: IntervalometerModel) {
         var shotsToTake by remember { mutableStateOf("10") }
         var secondsInBetweenShots by remember { mutableStateOf("1") }
         Column(modifier, verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically), horizontalAlignment = Alignment.CenterHorizontally) {
-            TextField(
+            FudgeTextField(
                 leadingIcon = {
                     Icon(painterResource(Res.drawable.outline_numbers_24), contentDescription = null)
                 },
@@ -121,7 +119,7 @@ fun Intervalometer(modifier: Modifier = Modifier, model: IntervalometerModel) {
                 onValueChange = { shotsToTake = it },
                 label = { Text(stringResource(Res.string.how_many_shots_to_take)) }
             )
-            TextField(
+            FudgeTextField(
                 leadingIcon = {
                     Icon(painterResource(Res.drawable.outline_watch_later_24), contentDescription = null)
                 },
@@ -137,7 +135,7 @@ fun Intervalometer(modifier: Modifier = Modifier, model: IntervalometerModel) {
 
             Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                 if (doingCapture) {
-                    IconButton(
+                    AdaptiveIconButton(
                         modifier = Modifier.size(100.dp),
                         colors = errorIconButtonColors(),
                         onClick = {
@@ -150,7 +148,7 @@ fun Intervalometer(modifier: Modifier = Modifier, model: IntervalometerModel) {
                         )
                     }
                 } else {
-                    IconButton(
+                    AdaptiveIconButton(
                         modifier = Modifier.size(100.dp),
                         colors = secondaryIconButtonColors(),
                         onClick = {
@@ -179,7 +177,7 @@ fun Intervalometer(modifier: Modifier = Modifier, model: IntervalometerModel) {
                     }
                 }
             }
-            IconButton(
+            AdaptiveIconButton(
                 interactionSource = interactionSource,
                 modifier = Modifier.size(200.dp),
                 colors = if (isPressed) primaryIconButtonColors(0.8f) else primaryIconButtonColors(),
@@ -212,25 +210,9 @@ fun Intervalometer(modifier: Modifier = Modifier, model: IntervalometerModel) {
 @Composable
 fun IntervalometerScreen(navController: NavHostController = rememberNavController(), model: IntervalometerModel = IntervalometerModel()) {
     return FudgeTheme {
-        Scaffold(
-            topBar = {
-                TopAppBar(
-                    colors = TopAppBarDefaults.topAppBarColors(),
-                    title = {
-                        Text("Shutter")
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = {
-                            navController.navigateUp()
-                        }) {
-                            Icon(
-                                painter = painterResource(Res.drawable.outline_arrow_back_24),
-                                contentDescription = null
-                            )
-                        }
-                    },
-                )
-            },
+        DynamicScaffold(
+            topTitle = "Shutter",
+            onBackPressed = { navController.navigateUp() },
         ) { innerPadding ->
             Column(Modifier.padding(innerPadding)) {
                 Intervalometer(model = model)

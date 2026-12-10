@@ -12,11 +12,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -26,6 +22,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
+import dev.danielc.fudge.ui.DynamicScaffold
+import dev.danielc.fudge.ui.DynamicScaffoldTopBarAction
 import dev.danielc.fudge.ui.theme.FudgeTheme
 import fantasyfudge.app.generated.resources.*
 import dev.danielc.fudge.BackgroundViewModel
@@ -35,7 +33,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.painterResource
 import kotlin.collections.plus
 import kotlin.time.Duration
 import kotlin.time.DurationUnit
@@ -132,34 +129,17 @@ fun ConsoleScreen(back: () -> Unit = {}, state: ConsoleState = ConsoleState(), t
     val clipboardManager = LocalClipboard.current
     val scope = rememberCoroutineScope()
     return FudgeTheme {
-        Scaffold(
-            topBar = {
-                TopAppBar(
-                    title = {
-                        Text(title)
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = {
-                            back()
-                        }) {
-                            Icon(painterResource(Res.drawable.outline_arrow_back_24), contentDescription = null)
-                        }
-                    },
-                    actions = {
-                        IconButton(onClick = {
-                            scope.launch {
-                                val entry = createClipEntry(label = "app_state_export", text = state.toString())
-                                clipboardManager.setClipEntry(entry)
-                            }
-                        }) {
-                            Icon(
-                                painter = painterResource(Res.drawable.outline_content_copy_24),
-                                contentDescription = "Copy"
-                            )
-                        }
+        DynamicScaffold(
+            topTitle = title,
+            onBackPressed = back,
+            topActions = listOf(
+                DynamicScaffoldTopBarAction(Res.drawable.outline_content_copy_24, "doc.on.doc", "Copy") {
+                    scope.launch {
+                        val entry = createClipEntry(label = "app_state_export", text = state.toString())
+                        clipboardManager.setClipEntry(entry)
                     }
-                )
-            },
+                },
+            ),
         ) { innerPadding ->
             Column(Modifier.padding(innerPadding)) {
                 Console(Modifier.fillMaxSize(), state)

@@ -107,6 +107,7 @@ dependencies {
 android {
     namespace = "dev.danielc.fudge"
     compileSdk = 37
+    compileSdkMinor = 1
     ndkVersion = "29.0.14206865"
     defaultConfig {
         applicationId = "dev.danielc"

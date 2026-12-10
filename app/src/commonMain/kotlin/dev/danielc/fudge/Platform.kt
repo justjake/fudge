@@ -10,6 +10,7 @@ expect object BuildInfo {
     val time: String
     val isNightly: Boolean
     val isDebug: Boolean
+    val isIos: Boolean
     val packageName: String
     val version: String
     val osVersion: String

@@ -14,17 +14,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,9 +31,13 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import dev.danielc.fudge.BuildInfo
 import dev.danielc.fudge.Runtime
+import dev.danielc.fudge.ui.DynamicScaffold
 import dev.danielc.fudge.ui.theme.FudgeTheme
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import com.mohamedrejeb.calf.ui.button.AdaptiveButton
+import dev.danielc.fudge.ui.FudgeHorizontalDivider
+import dev.danielc.fudge.ui.fudgeCardShape
 
 @Composable
 fun DependencyList() {
@@ -66,7 +64,7 @@ fun DependencyList() {
         fun Card(dep: Dep) {
             Surface(Modifier.fillMaxWidth().clickable(onClick = {
                 if (dep.url != null) uriHandler.openUri(dep.url)
-            }), color = MaterialTheme.colorScheme.surfaceContainer, shape = RoundedCornerShape(16.dp)) {
+            }), color = MaterialTheme.colorScheme.surfaceContainer, shape = fudgeCardShape(RoundedCornerShape(16.dp))) {
                 Row(Modifier.padding(10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Column {
                         Text(dep.name)
@@ -90,22 +88,9 @@ fun DependencyList() {
 @Composable
 fun InfoScreen(navController: NavHostController = rememberNavController()) {
     return FudgeTheme {
-        Scaffold(
-            topBar = {
-                TopAppBar(
-                    colors = TopAppBarDefaults.topAppBarColors(),
-                    title = {
-                        Text("Info")
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = {
-                            navController.navigateUp()
-                        }) {
-                            Icon(painterResource(Res.drawable.outline_arrow_back_24), contentDescription = null)
-                        }
-                    },
-                )
-            },
+        DynamicScaffold(
+            topTitle = "Info",
+            onBackPressed = { navController.navigateUp() },
         ) { innerPadding ->
             Column(Modifier.padding(innerPadding).padding(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Column {
@@ -124,22 +109,9 @@ fun InfoScreen(navController: NavHostController = rememberNavController()) {
 fun AboutScreen(navController: NavHostController = rememberNavController()) {
     val uriHandler = LocalUriHandler.current
     return FudgeTheme {
-        Scaffold(
-            topBar = {
-                TopAppBar(
-                    colors = TopAppBarDefaults.topAppBarColors(),
-                    title = {
-                        Text("About ${stringResource(Res.string.app_name)}")
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = {
-                            navController.navigateUp()
-                        }) {
-                            Icon(painterResource(Res.drawable.outline_arrow_back_24), contentDescription = null)
-                        }
-                    },
-                )
-            },
+        DynamicScaffold(
+            topTitle = "About ${stringResource(Res.string.app_name)}",
+            onBackPressed = { navController.navigateUp() },
         ) { innerPadding ->
             Column(Modifier.padding(innerPadding).padding(10.dp).verticalScroll(rememberScrollState())) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxSize()) {
@@ -152,24 +124,24 @@ fun AboutScreen(navController: NavHostController = rememberNavController()) {
                     Text("""
                         An alternative WiFi/Bluetooth app for pairing with your devices, managing photos, and more.
                         """.trimIndent(), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(10.dp), textAlign = TextAlign.Center)
-                    Button(onClick = {
+                    AdaptiveButton(onClick = {
                         uriHandler.openUri("https://fudge.fm/")
                     }) {
                         Text("Read More")
                     }
-                    HorizontalDivider(Modifier.padding(10.dp))
+                    FudgeHorizontalDivider(Modifier.padding(10.dp))
                     Text("Give big brother the middle finger", style = MaterialTheme.typography.titleMedium)
                     Text("""
                         Your dashcam doesn't need your email address and full name. Big tech is tracking you and selling your data to advertisers.
                     """.trimIndent(), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(10.dp))
-                    HorizontalDivider(Modifier.padding(10.dp))
+                    FudgeHorizontalDivider(Modifier.padding(10.dp))
                     Text("True ownership means zero vendor lock-in", style = MaterialTheme.typography.titleMedium)
                     Text("""
                         Stop being locked into big tech's walled garden. You shouldn't be forced to use their app, make an account with them, or sign up to their subscriptions.
 
                         You own your stuff. It shouldn't feel like you're renting it.
                     """.trimIndent(), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(10.dp))
-                    HorizontalDivider(Modifier.padding(10.dp))
+                    FudgeHorizontalDivider(Modifier.padding(10.dp))
                 }
             }
         }

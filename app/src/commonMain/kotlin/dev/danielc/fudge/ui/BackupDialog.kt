@@ -9,14 +9,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,10 +22,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fantasyfudge.app.generated.resources.*
 import dev.danielc.fudge.BackgroundViewModel
+import dev.danielc.fudge.BuildInfo
 import dev.danielc.fudge.MimeType
 import dev.danielc.fudge.ModuleJob
 import dev.danielc.fudge.SortBy
@@ -45,6 +45,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import kotlin.coroutines.cancellation.CancellationException
+import com.mohamedrejeb.calf.ui.progress.AdaptiveCircularProgressIndicator
 
 data class BackupState(
     val isRunning: Boolean = false,
@@ -187,7 +188,7 @@ fun BackupDialog(dismiss: () -> Unit = {}, model: BackupModel = BackupModel(Muta
         title = "Download and Back up",
         icon = {
             if (isWorking) {
-                CircularProgressIndicator(modifier = Modifier
+                AdaptiveCircularProgressIndicator(modifier = Modifier
                     .padding(end = 16.dp)
                     .size(24.dp))
             } else {
@@ -203,15 +204,15 @@ fun BackupDialog(dismiss: () -> Unit = {}, model: BackupModel = BackupModel(Muta
         },
         actionButtons = {
             if (state.isRunning) {
-                TextButton(onClick = { model.cancel() }) { Text("Cancel") }
+                AdaptiveTextButton(onClick = { model.cancel() }) { Text("Cancel") }
             } else if (state.isFinished) {
-                TextButton(onClick = {
+                AdaptiveTextButton(onClick = {
                     model.updateState { it.copy(isFinished = false) }
                     dismiss()
                 }) { Text("Close") }
             } else {
-                TextButton(onClick = { dismiss() }) { Text("Close") }
-                TextButton(onClick = { model.start() }) { Text("Start") }
+                AdaptiveTextButton(onClick = { dismiss() }) { Text("Close") }
+                AdaptiveTextButton(onClick = { model.start() }) { Text("Start") }
             }
         },
         content = {
@@ -222,7 +223,7 @@ fun BackupDialog(dismiss: () -> Unit = {}, model: BackupModel = BackupModel(Muta
                         Spacer(Modifier.weight(1f))
                         Text("${state.nDownloaded}/${state.nToDownload}")
                     }
-                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), progress = {
+                    FudgeLinearProgressIndicator(modifier = Modifier.fillMaxWidth(), progress = {
                         if (state.nToDownload == 0) 0f else (state.nDownloaded.toFloat() / state.nToDownload.toFloat())
                     })
                     state.eta?.let {
@@ -245,25 +246,12 @@ fun BackupDialog(dismiss: () -> Unit = {}, model: BackupModel = BackupModel(Muta
                     val times = listOf("All time", "Last day", "Last week", "Last 30 days")
                     Column {
                         for (i in times.indices) {
-                            Row(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .height(56.dp)
-                                    .selectable(
-                                        selected = state.importFromIndex == i,
-                                        onClick = { model.updateState({ it.copy(importFromIndex = i) }) },
-                                        role = Role.RadioButton
-                                    )
-                                    .padding(horizontal = 16.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                RadioButton(selected = state.importFromIndex == i, onClick = null)
-                                Text(
-                                    text = times[i],
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    modifier = Modifier.padding(start = 16.dp)
-                                )
-                            }
+                            BackupChoice(
+                                title = times[i],
+                                selected = state.importFromIndex == i,
+                                role = Role.RadioButton,
+                                onClick = { model.updateState { it.copy(importFromIndex = i) } },
+                            )
                         }
                     }
                     Text("Import filter:")
@@ -271,28 +259,52 @@ fun BackupDialog(dismiss: () -> Unit = {}, model: BackupModel = BackupModel(Muta
                     Column {
                         for (i in types.indices) {
                             val selected = (state.importfilterMask and (1u shl i)) != 0u
-                            Row(Modifier.fillMaxWidth()
-                                    .height(56.dp)
-                                    .selectable(
-                                        selected = selected,
-                                        onClick = { model.setImportFilter(i, !selected) },
-                                        role = Role.RadioButton
-                                    ).padding(horizontal = 16.dp),
-                                    verticalAlignment = Alignment.CenterVertically) {
-                                Checkbox(
-                                    checked = selected,
-                                    onCheckedChange = null
-                                )
-                                Text(
-                                    text = types[i],
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    modifier = Modifier.padding(start = 16.dp)
-                                )
-                            }
+                            BackupChoice(
+                                title = types[i],
+                                selected = selected,
+                                role = Role.Checkbox,
+                                onClick = { model.setImportFilter(i, !selected) },
+                            )
                         }
                     }
                 }
             }
         }
     )
+}
+
+@Composable
+private fun BackupChoice(title: String, selected: Boolean, role: Role, onClick: () -> Unit) {
+    val selection = if (BuildInfo.isIos && role == Role.Checkbox) {
+        Modifier.toggleable(value = selected, role = Role.Checkbox, onValueChange = { onClick() })
+    } else {
+        Modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+    }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(56.dp)
+            .then(selection)
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (BuildInfo.isIos) {
+            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+            if (selected) {
+                Text(
+                    text = "✓",
+                    modifier = Modifier.clearAndSetSemantics {},
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
+        } else {
+            if (role == Role.Checkbox) {
+                Checkbox(checked = selected, onCheckedChange = null)
+            } else {
+                RadioButton(selected = selected, onClick = null)
+            }
+            Text(title, Modifier.padding(start = 16.dp), style = MaterialTheme.typography.bodyLarge)
+        }
+    }
 }

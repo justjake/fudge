@@ -112,6 +112,7 @@ actual object BuildInfo {
     actual val isNightly: Boolean = false
     @OptIn(kotlin.experimental.ExperimentalNativeApi::class)
     actual val isDebug: Boolean = kotlin.native.Platform.isDebugBinary
+    actual val isIos = true
     actual val packageName: String = NSBundle.mainBundle.bundleIdentifier ?: "dev.danielc.fudge"
     actual val version: String = info("CFBundleShortVersionString") ?: "0"
     actual val osVersion: String = "iOS ${UIDevice.currentDevice.systemVersion}"

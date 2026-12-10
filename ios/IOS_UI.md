@@ -51,3 +51,6 @@ bold for large titles).
 `./gradlew --no-daemon :app:compileKotlinIosSimulatorArm64` and
 `:app:compileFujiappDebugKotlinAndroid` both pass; `~/src/fudge-tools/probe.sh NAME`
 builds, launches and screenshots the iOS app to `/tmp/fudge-NAME.png`.
+
+`~/src/fudge-tools/shot.sh NAME ROUTE` relaunches the installed debug app at a
+navigation route (`settings`, `about`, `help`, `console`) and screenshots it.

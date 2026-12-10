@@ -10,18 +10,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,6 +36,8 @@ import fantasyfudge.app.generated.resources.*
 import dev.danielc.fudge.BackgroundViewModel
 import dev.danielc.fudge.ModuleManifest
 import dev.danielc.fudge.createClipEntry
+import dev.danielc.fudge.ui.DynamicScaffold
+import dev.danielc.fudge.ui.DynamicScaffoldTopBarAction
 import dev.danielc.fudge.ui.SnackbarWithIcon
 import dev.danielc.fudge.ui.dummyManifestList
 import dev.danielc.fudge.ui.theme.FudgeTheme
@@ -53,6 +49,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import com.mohamedrejeb.calf.ui.button.AdaptiveButton
+import com.mohamedrejeb.calf.ui.progress.AdaptiveCircularProgressIndicator
+import dev.danielc.fudge.ui.FudgeLinearProgressIndicator
 
 enum class ConnectingRequiredAction {
     NONE,
@@ -69,30 +68,17 @@ fun ModuleErrorScreen(back: () -> Unit = {}, state: ConsoleState = ConsoleState(
     val scope = rememberCoroutineScope()
 
     return FudgeTheme {
-        Scaffold(
-            topBar = {
-                TopAppBar(
-                    title = { Text(stringResource(Res.string.module_failure)) },
-                    navigationIcon = {
-                        IconButton(onClick = { back() }) {
-                            Icon(painterResource(Res.drawable.outline_arrow_back_24), contentDescription = null)
-                        }
-                    },
-                    actions = {
-                        IconButton(onClick = {
-                            scope.launch {
-                                val entry = createClipEntry(label = "label", text = state.toString())
-                                clipboardManager.setClipEntry(entry)
-                            }
-                        }) {
-                            Icon(
-                                painter = painterResource(Res.drawable.outline_content_copy_24),
-                                contentDescription = "Copy"
-                            )
-                        }
+        DynamicScaffold(
+            topTitle = stringResource(Res.string.module_failure),
+            onBackPressed = back,
+            topActions = listOf(
+                DynamicScaffoldTopBarAction(Res.drawable.outline_content_copy_24, "doc.on.doc", "Copy") {
+                    scope.launch {
+                        val entry = createClipEntry(label = "label", text = state.toString())
+                        clipboardManager.setClipEntry(entry)
                     }
-                )
-            },
+                },
+            ),
         ) { innerPadding ->
             Column(Modifier
                 .fillMaxSize()
@@ -154,7 +140,7 @@ fun ConnectingScreen(back: () -> Unit = {}, model: ConnectingScreenModel = Conne
                 tint = MaterialTheme.colorScheme.primary
             )
             Text(text, textAlign = TextAlign.Center)
-            Button({
+            AdaptiveButton({
                 model.onTryAgain()
             }, enabled = !state.disableTryAgain) {
                 Text(stringResource(Res.string.try_again))
@@ -175,34 +161,17 @@ fun ConnectingScreen(back: () -> Unit = {}, model: ConnectingScreenModel = Conne
     }
 
     return FudgeTheme {
-        Scaffold(
-            topBar = {
-                TopAppBar(
-                    title = {
-                        Text("Connecting")
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = {
-                            back()
-                        }) {
-                            Icon(painterResource(Res.drawable.outline_arrow_back_24), contentDescription = null)
-                        }
-                    },
-                    actions = {
-                        IconButton(onClick = {
-                            scope.launch {
-                                val entry = createClipEntry(label = "debug log", text = state.toString())
-                                clipboardManager.setClipEntry(entry)
-                            }
-                        }) {
-                            Icon(
-                                painter = painterResource(Res.drawable.outline_content_copy_24),
-                                contentDescription = "Copy"
-                            )
-                        }
+        DynamicScaffold(
+            topTitle = "Connecting",
+            onBackPressed = back,
+            topActions = listOf(
+                DynamicScaffoldTopBarAction(Res.drawable.outline_content_copy_24, "doc.on.doc", "Copy") {
+                    scope.launch {
+                        val entry = createClipEntry(label = "debug log", text = state.toString())
+                        clipboardManager.setClipEntry(entry)
                     }
-                )
-            },
+                },
+            ),
             snackbarHost = {
                 SnackbarWithIcon(snackbarHostState)
             }
@@ -244,12 +213,12 @@ fun ConnectingScreen(back: () -> Unit = {}, model: ConnectingScreenModel = Conne
                                     if (state.progress != null) Text("${state.progress}%", textAlign = TextAlign.Center)
                                 }
                             }
-                            Button(onClick = {
+                            AdaptiveButton(onClick = {
                                 model.onTryAgain()
                             }, Modifier.fillMaxWidth(), enabled = !state.tryAgainDisabled) {
                                 Text(stringResource(Res.string.try_again))
                             }
-                            Button(onClick = {
+                            AdaptiveButton(onClick = {
                                 model.onCancel()
                                 back()
                             }, Modifier.fillMaxWidth(), colors = errorButtonColors()) {
@@ -260,11 +229,11 @@ fun ConnectingScreen(back: () -> Unit = {}, model: ConnectingScreenModel = Conne
                                     .fillMaxWidth()
                                     .padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.Center) {
-                                    CircularProgressIndicator()
+                                    AdaptiveCircularProgressIndicator()
                                 }
                             } else {
                                 state.progress?.let {
-                                    LinearProgressIndicator(
+                                    FudgeLinearProgressIndicator(
                                         modifier = Modifier.fillMaxWidth(),
                                         color = MaterialTheme.colorScheme.primary,
                                         progress = { it.toFloat() / 100 }
@@ -283,7 +252,7 @@ fun ConnectingScreen(back: () -> Unit = {}, model: ConnectingScreenModel = Conne
                         Column(Modifier.padding(20.dp)) {
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Text(it)
-                                CircularProgressIndicator(Modifier.size(20.dp))
+                                AdaptiveCircularProgressIndicator(Modifier.size(20.dp))
                             }
                             Text(stringResource(Res.string.might_take_a_while), style = MaterialTheme.typography.labelSmall)
                         }

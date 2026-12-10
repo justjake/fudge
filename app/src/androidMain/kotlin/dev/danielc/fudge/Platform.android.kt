@@ -15,6 +15,7 @@ actual object BuildInfo {
     )
     actual val isNightly = BuildConfig.FLAVOR == "nightly"
     actual val isDebug = BuildConfig.DEBUG
+    actual val isIos = false
     actual val packageName = BuildConfig.APPLICATION_ID
     actual val version = BuildConfig.VERSION_NAME
     actual val osVersion = "Android ${Build.VERSION.SDK_INT}"

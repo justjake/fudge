@@ -23,10 +23,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -68,6 +66,8 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import kotlin.math.abs
+import com.mohamedrejeb.calf.ui.button.AdaptiveButton
+import dev.danielc.fudge.ui.AdaptiveShapedIconButton
 
 data class LiveviewState(
     val widgets: List<Widget> = emptyList(),
@@ -134,7 +134,7 @@ fun PreviewLiveview2() {
 
 @Composable
 fun LiveviewButton(modifier: Modifier = Modifier, text: String, icon: DrawableResource, currentValue: String, onClick: () -> Unit = {}) {
-    Button(modifier = modifier, shape = RoundedCornerShape(10.dp),
+    AdaptiveButton(modifier = modifier, shape = RoundedCornerShape(10.dp),
         colors = ButtonDefaults.buttonColors(containerColor = LightGray.copy(alpha = 0.5f)),
         onClick = onClick) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -280,13 +280,13 @@ fun Liveview(modifier: Modifier = Modifier, model: LiveviewModel, intervalometer
             }
 
             Row(modifier, verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.Start) {
-                IconButton(onClick = { haptic.performHapticFeedback(HapticFeedbackType.ContextClick) }, modifier = Modifier.size(70.dp), shape = RoundedCornerShape(10.dp)) {
+                AdaptiveShapedIconButton(onClick = { haptic.performHapticFeedback(HapticFeedbackType.ContextClick) }, modifier = Modifier.size(70.dp), shape = RoundedCornerShape(10.dp)) {
                     Icon(painterResource(Res.drawable.outline_menu_24), contentDescription = null, Modifier.padding(10.dp))
                 }
             }
 
             Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                IconButton(onClick = {}, modifier = Modifier.size(70.dp),
+                AdaptiveShapedIconButton(onClick = {}, modifier = Modifier.size(70.dp),
                     interactionSource = interactionSource,
                     colors = if (isPressed) primaryIconButtonColors(0.8f) else primaryIconButtonColors(), shape = RoundedCornerShape(10.dp)) {
                     Icon(painterResource(Res.drawable.outline_camera_24), contentDescription = null, Modifier
@@ -296,7 +296,7 @@ fun Liveview(modifier: Modifier = Modifier, model: LiveviewModel, intervalometer
             }
 
             Row(modifier, verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.End) {
-                IconButton(onClick = { haptic.performHapticFeedback(HapticFeedbackType.ContextClick) }, modifier = Modifier.size(70.dp), shape = RoundedCornerShape(10.dp)) {
+                AdaptiveShapedIconButton(onClick = { haptic.performHapticFeedback(HapticFeedbackType.ContextClick) }, modifier = Modifier.size(70.dp), shape = RoundedCornerShape(10.dp)) {
                     Icon(painterResource(Res.drawable.outline_fullscreen_24), contentDescription = null, Modifier.padding(10.dp))
                 }
             }

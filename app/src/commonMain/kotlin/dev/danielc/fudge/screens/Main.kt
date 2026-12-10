@@ -25,11 +25,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
@@ -72,9 +69,12 @@ import dev.danielc.fudge.ui.DefaultNavHost
 import dev.danielc.fudge.ui.DeleteDialog
 import dev.danielc.fudge.ui.DynamicScaffold
 import dev.danielc.fudge.ui.DynamicScaffoldNavBarItem
+import dev.danielc.fudge.ui.DynamicScaffoldTopBar
+import dev.danielc.fudge.ui.DynamicScaffoldTopBarAction
 import dev.danielc.fudge.ui.ManifestList
 import dev.danielc.fudge.ui.PreviewPixel9ProDark
 import dev.danielc.fudge.ui.dummyManifestList
+import dev.danielc.fudge.ui.fudgeCardShape
 import dev.danielc.fudge.ui.theme.FudgeTheme
 import fantasyfudge.app.generated.resources.*
 import kotlinx.coroutines.CoroutineScope
@@ -102,24 +102,9 @@ private val dummyOptions = listOf(
 @Composable
 fun InstanceSetup(options: List<ModuleManifest.SetupOption> = dummyOptions, onClick: (ModuleManifest.SetupOption) -> Unit = {}, back: () -> Unit = {}) {
     return FudgeTheme {
-        Scaffold(
-            topBar = {
-                TopAppBar(
-                    title = {
-                        Text(stringResource(Res.string.choose_a_mode_to_proceed))
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = {
-                            back()
-                        }) {
-                            Icon(
-                                painter = painterResource(Res.drawable.outline_arrow_back_24),
-                                contentDescription = null
-                            )
-                        }
-                    },
-                )
-            },
+        DynamicScaffold(
+            topTitle = stringResource(Res.string.choose_a_mode_to_proceed),
+            onBackPressed = back,
         ) { innerPadding ->
             LazyColumn(Modifier
                 .padding(innerPadding)
@@ -172,7 +157,7 @@ fun InstanceSetup(options: List<ModuleManifest.SetupOption> = dummyOptions, onCl
 fun ConnectableDeviceCard(dev: ConnectableDevice, clicked: (String?) -> Unit = {}) {
     Box(modifier = Modifier
         .fillMaxWidth()
-        .clip(RoundedCornerShape(12.dp))
+        .clip(fudgeCardShape(RoundedCornerShape(12.dp)))
         .background(MaterialTheme.colorScheme.surfaceContainerHigh)
         .combinedClickable(
             onClick = {
@@ -212,7 +197,7 @@ fun ConnectableDeviceCard(dev: ConnectableDevice, clicked: (String?) -> Unit = {
 fun SavedDeviceCard(target: ModuleManifest.Target, transport: ModuleManifest.Transport?, dev: SavedDeviceEntity, isNearby: Boolean, clicked: () -> Unit = {}, longClick: () -> Unit) {
     Box(modifier = Modifier
         .fillMaxWidth()
-        .clip(RoundedCornerShape(12.dp))
+        .clip(fudgeCardShape(RoundedCornerShape(12.dp)))
         .background(MaterialTheme.colorScheme.surfaceContainerHigh)
         .combinedClickable(
             onClick = { clicked() },
@@ -264,7 +249,7 @@ fun SavedDeviceCard(target: ModuleManifest.Target, transport: ModuleManifest.Tra
 fun TargetCard(target: ModuleManifest.Target, manifest: ModuleManifest, clicked: () -> Unit) {
     Box(modifier = Modifier
         .fillMaxWidth()
-        .clip(RoundedCornerShape(12.dp))
+        .clip(fudgeCardShape(RoundedCornerShape(12.dp)))
         .background(MaterialTheme.colorScheme.surfaceContainer)
         .combinedClickable(
             onClick = { clicked() }
@@ -335,7 +320,7 @@ fun MainConnectScreen(navController: NavController, modifier: Modifier = Modifie
     ) {
         Column(Modifier
             .fillMaxSize()
-            .padding(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            .padding(if (BuildInfo.isIos) 16.dp else 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (settingsValue.showWelcomeDialog) {
                     item {
@@ -440,13 +425,14 @@ fun MainScreen(navController: NavHostController = rememberNavController()) {
 
     data class NavItem(
         val icon: DrawableResource,
+        val iosSymbol: String,
         val text: String,
         val route: String,
     )
     val items = listOf(
-        NavItem(Res.drawable.outline_devices_other_24, stringResource(Res.string.connect), "connect"),
-        NavItem(Res.drawable.outline_photo_library_24, stringResource(Res.string.downloads), "local-gallery"),
-        NavItem(Res.drawable.outline_deployed_code_24, stringResource(Res.string.modules), "modules"),
+        NavItem(Res.drawable.outline_devices_other_24, "antenna.radiowaves.left.and.right", stringResource(Res.string.connect), "connect"),
+        NavItem(Res.drawable.outline_photo_library_24, "photo.on.rectangle", stringResource(Res.string.downloads), "local-gallery"),
+        NavItem(Res.drawable.outline_deployed_code_24, "shippingbox", stringResource(Res.string.modules), "modules"),
     )
 
     return FudgeTheme {
@@ -455,18 +441,19 @@ fun MainScreen(navController: NavHostController = rememberNavController()) {
         }
         DynamicScaffold(
             topBar = {
-                if (navBackStackEntry?.destination?.route != "local-gallery") {
-                    TopAppBar(
-                        colors = TopAppBarDefaults.topAppBarColors(),
-                        title = {
-                            if (BuildInfo.isDebug) {
-                                Text("${stringResource(Res.string.app_name)} ${stringResource(Res.string.debug_tag)}")
-                            } else if (BuildInfo.isNightly) {
-                                Text("${stringResource(Res.string.app_name)} ${stringResource(Res.string.nightly_tag)}")
-                            } else {
-                                Text(stringResource(Res.string.app_name))
-                            }
-                        },
+                if (navBackStackEntry?.destination?.route == "local-gallery") {
+                    if (BuildInfo.isIos) {
+                        DynamicScaffoldTopBar(title = stringResource(Res.string.downloads))
+                    }
+                } else {
+                    val appName = stringResource(Res.string.app_name)
+                    val title = when {
+                        BuildInfo.isDebug -> "$appName ${stringResource(Res.string.debug_tag)}"
+                        BuildInfo.isNightly -> "$appName ${stringResource(Res.string.nightly_tag)}"
+                        else -> appName
+                    }
+                    DynamicScaffoldTopBar(
+                        title = title,
                         navigationIcon = {
                             Image(
                                 painterResource(Res.drawable.icon),
@@ -477,37 +464,26 @@ fun MainScreen(navController: NavHostController = rememberNavController()) {
                                     .clip(CircleShape)
                             )
                         },
-                        actions = {
-                            IconButton(onClick = {
+                        actions = listOf(
+                            DynamicScaffoldTopBarAction(Res.drawable.outline_feedback_24, "exclamationmark.bubble") {
                                 showFeedbackDialog = true
-                            }) {
-                                Icon(
-                                    painter = painterResource(Res.drawable.outline_feedback_24),
-                                    contentDescription = null
-                                )
-                            }
-                            IconButton(onClick = {
+                            },
+                            DynamicScaffoldTopBarAction(Res.drawable.baseline_settings_24, "gearshape") {
                                 navController.navigate("settings")
-                            }) {
-                                Icon(
-                                    painter = painterResource(Res.drawable.baseline_settings_24),
-                                    contentDescription = null
-                                )
-                            }
-                        }
+                            },
+                        ),
                     )
                 }
             },
             navBarItems = items.map { item ->
                 DynamicScaffoldNavBarItem(
+                    title = item.text,
+                    iosSymbol = item.iosSymbol,
                     icon = {
                         Icon(
                             painter = painterResource(item.icon),
                             contentDescription = null
                         )
-                    },
-                    label = {
-                        Text(item.text)
                     },
                     selected = navBackStackEntry?.destination?.hierarchy?.any { it.route == item.route } == true,
                     onClick = {

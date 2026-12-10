@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -37,11 +36,9 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ShapeDefaults
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
@@ -49,13 +46,14 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -71,9 +69,20 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
+import com.mohamedrejeb.calf.ui.ExperimentalCalfUiApi
+import com.mohamedrejeb.calf.ui.navigation.AdaptiveNavigationBar
+import com.mohamedrejeb.calf.ui.navigation.AdaptiveScaffold
+import com.mohamedrejeb.calf.ui.navigation.AdaptiveTopBar
+import com.mohamedrejeb.calf.ui.navigation.UIKitUIBarButtonItem
+import com.mohamedrejeb.calf.ui.navigation.UIKitUITabBarItem
+import com.mohamedrejeb.calf.ui.uikit.UIKitImage
+import dev.danielc.fudge.BuildInfo
 import fantasyfudge.app.generated.resources.*
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import com.mohamedrejeb.calf.ui.dialog.AdaptiveAlertDialog
+import com.mohamedrejeb.calf.ui.dialog.uikit.AlertDialogIosActionStyle
 
 @Preview(
     showSystemUi = true,
@@ -95,7 +104,7 @@ annotation class PreviewTabletDark
 fun ClickableCard(color: Color = MaterialTheme.colorScheme.surfaceContainerHigh, click: () -> Unit = {}, longClick: () -> Unit = {}, content: @Composable BoxScope.() -> Unit) {
     Box(modifier = Modifier
         .fillMaxWidth()
-        .clip(RoundedCornerShape(12.dp))
+        .clip(fudgeCardShape(RoundedCornerShape(12.dp)))
         .background(color)
         .combinedClickable(
             onClick = {
@@ -122,7 +131,7 @@ fun Material3DropDown(expanded: Boolean, current: String, options: List<String>,
         expanded = expanded,
         onExpandedChange = { setExpanded(!expanded) }
     ) {
-        TextField(
+        FudgeTextField(
             value = current,
             onValueChange = {},
             readOnly = true,
@@ -216,51 +225,37 @@ fun LargeCustomAlertDialog(
 
 @Composable
 fun DeleteDialog(nameOfDevice: String = "FooBar", yes: () -> Unit = {}, no: () -> Unit = {}) {
-    AlertDialog(
+    AdaptiveAlertDialog(
+        title = stringResource(Res.string.delete),
+        text = "Delete ${nameOfDevice}?",
+        confirmText = "Yes",
+        dismissText = "No",
+        onConfirm = yes,
+        onDismiss = no,
+        materialConfirmButton = { TextButton(onClick = yes) { Text("Yes") } },
+        materialDismissButton = { TextButton(onClick = no) { Text("No") } },
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        title = { Text(text = stringResource(Res.string.delete)) },
-        text = { Text(text = "Delete ${nameOfDevice}?") },
-        onDismissRequest = { no() },
-        confirmButton = {
-            TextButton(onClick = { yes() }) { Text("Yes") }
-        },
-        dismissButton = {
-            TextButton(onClick = { no() }) { Text("No") }
-        }
+        iosConfirmButtonStyle = AlertDialogIosActionStyle.Destructive,
+        iosDismissButtonStyle = AlertDialogIosActionStyle.Cancel,
     )
 }
 
 @Composable
 fun DisconnectDialog(nameOfDevice: String = "FooBar", yes: () -> Unit = {}, no: () -> Unit = {}) {
-    AlertDialog(
+    val confirm = stringResource(Res.string.yes)
+    val dismiss = stringResource(Res.string.no)
+    AdaptiveAlertDialog(
+        title = stringResource(Res.string.disconnect),
+        text = "Disconnect from ${nameOfDevice}?",
+        confirmText = confirm,
+        dismissText = dismiss,
+        onConfirm = yes,
+        onDismiss = no,
+        materialConfirmButton = { TextButton(onClick = yes) { Text(confirm) } },
+        materialDismissButton = { TextButton(onClick = no) { Text(dismiss) } },
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        title = {
-            Text(stringResource(Res.string.disconnect))
-        },
-        text = {
-            Text(text = "Disconnect from ${nameOfDevice}?")
-        },
-        onDismissRequest = {
-            no()
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    yes()
-                }
-            ) {
-                Text(stringResource(Res.string.yes))
-            }
-        },
-        dismissButton = {
-            TextButton(
-                onClick = {
-                    no()
-                }
-            ) {
-                Text(stringResource(Res.string.no))
-            }
-        }
+        iosConfirmButtonStyle = AlertDialogIosActionStyle.Destructive,
+        iosDismissButtonStyle = AlertDialogIosActionStyle.Cancel,
     )
 }
 
@@ -335,20 +330,98 @@ fun SnackbarWithIcon(snackbarHostState: SnackbarHostState) {
 }
 
 data class DynamicScaffoldNavBarItem(
-    val label: @Composable (() -> Unit) = {},
+    val title: String,
+    val iosSymbol: String,
+    val label: @Composable (() -> Unit) = { Text(title) },
     val icon: @Composable (() -> Unit) = {},
     val selected: Boolean,
     val onClick: () -> Unit,
     val enabled: Boolean = true,
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
+data class DynamicScaffoldTopBarAction(
+    val icon: DrawableResource,
+    val iosSymbol: String,
+    val description: String? = null,
+    val enabled: Boolean = true,
+    val onClick: () -> Unit,
+)
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalCalfUiApi::class)
+@Composable
+fun DynamicScaffoldTopBar(
+    title: String,
+    onBackPressed: (() -> Unit)? = null,
+    actions: List<DynamicScaffoldTopBarAction> = emptyList(),
+    navigationIcon: @Composable () -> Unit = {
+        if (onBackPressed != null) {
+            IconButton(onClick = onBackPressed) {
+                Icon(painterResource(Res.drawable.outline_arrow_back_24), contentDescription = null)
+            }
+        }
+    },
+) {
+    AdaptiveTopBar(
+        title = { Text(title) },
+        navigationIcon = navigationIcon,
+        actions = {
+            for (action in actions) {
+                IconButton(onClick = action.onClick, enabled = action.enabled) {
+                    Icon(painterResource(action.icon), contentDescription = action.description)
+                }
+            }
+        },
+        iosTitle = title,
+        iosLeadingItems = if (onBackPressed == null) emptyList() else listOf(
+            UIKitUIBarButtonItem.image(UIKitImage.SystemName("chevron.backward"), onClick = onBackPressed)
+        ),
+        // UIKit lays out trailing items starting at the outer edge.
+        iosTrailingItems = actions.asReversed().map { action ->
+            UIKitUIBarButtonItem.image(UIKitImage.SystemName(action.iosSymbol), action.enabled, action.onClick)
+        },
+    )
+}
+
+@OptIn(ExperimentalCalfUiApi::class)
+@Composable
+private fun DynamicScaffoldNavigationBar(items: List<DynamicScaffoldNavBarItem>) {
+    val selectedIndex = items.indexOfFirst { it.selected }.coerceAtLeast(0)
+    var tabBarVersion by remember { mutableIntStateOf(0) }
+    key(tabBarVersion) {
+        AdaptiveNavigationBar(
+            iosItems = items.map { UIKitUITabBarItem(it.title, UIKitImage.SystemName(it.iosSymbol)) },
+            iosSelectedIndex = selectedIndex,
+            iosOnItemSelected = { index ->
+                val item = items.getOrNull(index) ?: return@AdaptiveNavigationBar
+                if (item.enabled) {
+                    item.onClick()
+                } else if (index != selectedIndex) {
+                    // Calf selects the native item before calling back. Restore the selected tab.
+                    tabBarVersion++
+                }
+            },
+        ) {
+            for (item in items) {
+                NavigationBarItem(
+                    icon = item.icon,
+                    label = item.label,
+                    selected = item.selected,
+                    onClick = item.onClick,
+                    enabled = item.enabled,
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalCalfUiApi::class)
 @Composable
 fun DynamicScaffold(
     modifier: Modifier = Modifier,
     topBar: @Composable (() -> Unit)? = null,
     topTitle: String? = null,
     onBackPressed: (() -> Unit)? = null,
+    topActions: List<DynamicScaffoldTopBarAction> = emptyList(),
     bottomBar: @Composable (() -> Unit)? = null,
     navBarItems: List<DynamicScaffoldNavBarItem> = emptyList(),
     overlay: @Composable (BoxScope.() -> Unit) = {},
@@ -356,52 +429,36 @@ fun DynamicScaffold(
     content: @Composable ((PaddingValues) -> Unit),
 ) {
     BoxWithConstraints {
-        val isLandscape = maxWidth > maxHeight
-        Scaffold(
+        val showRail = !BuildInfo.isIos && maxWidth > maxHeight && bottomBar == null && navBarItems.isNotEmpty()
+        AdaptiveScaffold(
             snackbarHost = snackbarHost,
             modifier = modifier,
             topBar = {
                 if (topBar != null) {
                     topBar()
-                } else {
-                    TopAppBar(
-                        colors = TopAppBarDefaults.topAppBarColors(),
-                        title = { if (topTitle != null) Text(topTitle) },
-                        actions = {
-                            IconButton(onClick = { if (onBackPressed != null) onBackPressed() }) {
-                                Icon(
-                                    painter = painterResource(Res.drawable.baseline_settings_24),
-                                    contentDescription = null
-                                )
-                            }
-                        }
-                    )
+                } else if (topTitle != null || onBackPressed != null || topActions.isNotEmpty()) {
+                    DynamicScaffoldTopBar(topTitle.orEmpty(), onBackPressed, topActions)
                 }
             },
             bottomBar = {
                 if (bottomBar != null) {
                     bottomBar()
-                } else {
-                    if (!isLandscape) {
+                } else if (!showRail && navBarItems.isNotEmpty()) {
+                    if (BuildInfo.isIos) {
+                        Column {
+                            Box(content = overlay)
+                            DynamicScaffoldNavigationBar(navBarItems)
+                        }
+                    } else {
                         Box {
-                            NavigationBar {
-                                for (e in navBarItems) {
-                                    NavigationBarItem(
-                                        icon = e.icon,
-                                        label = e.label,
-                                        selected = e.selected,
-                                        onClick = e.onClick,
-                                        enabled = e.enabled,
-                                    )
-                                }
-                            }
+                            DynamicScaffoldNavigationBar(navBarItems)
                             overlay()
                         }
                     }
                 }
             },
             content = { padding ->
-                if (isLandscape && bottomBar == null) {
+                if (showRail) {
                     NavigationRail {
                         Spacer(Modifier.weight(1f))
                         for (e in navBarItems) {

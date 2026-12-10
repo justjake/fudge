@@ -5,7 +5,6 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -53,6 +52,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import dev.danielc.fudge.ui.FudgeLinearProgressIndicator
 
 data class HomeState(
     val supportedNavBarScreenList: List<Screen> = listOf(Screen.DASHBOARD),
@@ -184,6 +184,18 @@ fun ModuleHomeScreen(module: ModuleInstance, hostNavController: NavController) {
             topBar = {},
             navBarItems = navScreens.map { screen ->
                 DynamicScaffoldNavBarItem(
+                    title = stringResource(screen.getName()),
+                    iosSymbol = when (screen) {
+                        Screen.CONNECT -> "antenna.radiowaves.left.and.right"
+                        Screen.CONSOLE -> "terminal"
+                        Screen.DASHBOARD -> "house"
+                        Screen.FILE_GALLERY, Screen.FILE_VIEWER -> "photo.on.rectangle"
+                        Screen.GEOTAGGING -> "globe"
+                        Screen.LIVEVIEW -> "play.rectangle"
+                        Screen.LIVE_FEED -> "rectangle.stack"
+                        Screen.INTERVALOMETER -> "timer"
+                        else -> "questionmark"
+                    },
                     enabled = screenSwitchProgress == null,
                     selected = navBackStackEntry?.destination?.hierarchy?.any { it.route == screen.strId } == true,
                     onClick = {
@@ -201,9 +213,6 @@ fun ModuleHomeScreen(module: ModuleInstance, hostNavController: NavController) {
                             contentDescription = null
                         )
                     },
-                    label = {
-                        Text(stringResource(screen.getName()))
-                    }
                 )
             },
             snackbarHost = {
@@ -211,7 +220,7 @@ fun ModuleHomeScreen(module: ModuleInstance, hostNavController: NavController) {
             },
             overlay = {
                 screenSwitchProgress?.let {
-                    LinearProgressIndicator(
+                    FudgeLinearProgressIndicator(
                         modifier = Modifier.fillMaxWidth(),
                         color = MaterialTheme.colorScheme.primary,
                         progress = { it.toFloat() / 100 }
