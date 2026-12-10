@@ -49,5 +49,5 @@ bold for large titles).
 ## Check
 
 `./gradlew --no-daemon :app:compileKotlinIosSimulatorArm64` and
-`:app:compileDebugKotlinAndroid` both pass; `~/src/fudge-tools/probe.sh NAME`
+`:app:compileFujiappDebugKotlinAndroid` both pass; `~/src/fudge-tools/probe.sh NAME`
 builds, launches and screenshots the iOS app to `/tmp/fudge-NAME.png`.
