@@ -59,6 +59,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(compose.material3)
+            implementation("com.mohamedrejeb.calf:calf-ui:0.14.0")
             implementation(compose.ui)
             implementation(compose.components.resources)
             implementation(libs.navigation.compose)
