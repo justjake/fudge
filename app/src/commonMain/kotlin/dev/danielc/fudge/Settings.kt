@@ -1,6 +1,8 @@
 package dev.danielc.fudge
 
 import androidx.room.AutoMigration
+import androidx.room.ConstructedBy
+import androidx.room.RoomDatabaseConstructor
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Delete
@@ -40,7 +42,7 @@ interface DeviceDao {
     @Query("SELECT * FROM saved_devices ORDER BY lastSeenTimestamp DESC")
     fun getAllDevices(): Flow<List<SavedDeviceEntity>>
     @Query("SELECT * FROM saved_devices ORDER BY lastSeenTimestamp DESC")
-    fun getAllDevicesList(): List<SavedDeviceEntity>
+    suspend fun getAllDevicesList(): List<SavedDeviceEntity>
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveDevice(device: SavedDeviceEntity)
     @Delete
@@ -88,7 +90,13 @@ interface SettingsDao {
     ],
     exportSchema = true
 )
+@ConstructedBy(AppDatabaseConstructor::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun deviceDao(): DeviceDao
     abstract fun settingsDao(): SettingsDao
+}
+
+@Suppress("KotlinNoActualForExpect")
+expect object AppDatabaseConstructor : RoomDatabaseConstructor<AppDatabase> {
+    override fun initialize(): AppDatabase
 }

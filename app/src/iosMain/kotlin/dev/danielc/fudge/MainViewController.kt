@@ -1,18 +1,29 @@
 package dev.danielc.fudge
 
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.window.ComposeUIViewController
-import dev.danielc.fudge.ui.theme.FudgeTheme
+import androidx.navigation.compose.rememberNavController
+import dev.danielc.fudge.screens.MainNav
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.withContext
 
 @CalledFromNative
 @Suppress("unused")
-@Composable
 fun MainViewController() = ComposeUIViewController {
-    FudgeTheme {
-        Surface {
-            Text("hi")
+    App()
+}
+
+@Composable
+private fun App() {
+    NativeRuntime.setup()
+    val navController = rememberNavController()
+    MainNav(navController)
+    LaunchedEffect(Unit) {
+        withContext(Dispatchers.IO) {
+            Runtime.refreshManifests()
+            Runtime.refreshConnectableDevices()
         }
     }
 }

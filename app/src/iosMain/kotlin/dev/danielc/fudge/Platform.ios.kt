@@ -7,7 +7,9 @@ import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.readBytes
 import kotlinx.cinterop.reinterpret
+import platform.Foundation.NSBundle
 import platform.Foundation.NSHTTPURLResponse
+import platform.UIKit.UIDevice
 import platform.Foundation.NSMutableURLRequest
 import platform.Foundation.NSString
 import platform.Foundation.NSURL
@@ -104,16 +106,13 @@ actual fun createClipEntry(label: String, text: String): ClipEntry {
 }
 
 actual object BuildInfo {
-    actual val time: String
-        get() = TODO("Not yet implemented")
-    actual val isNightly: Boolean
-        get() = TODO("Not yet implemented")
-    actual val isDebug: Boolean
-        get() = TODO("Not yet implemented")
-    actual val packageName: String
-        get() = TODO("Not yet implemented")
-    actual val version: String
-        get() = TODO("Not yet implemented")
-    actual val osVersion: String
-        get() = TODO("Not yet implemented")
+    private fun info(key: String): String? = NSBundle.mainBundle.objectForInfoDictionaryKey(key) as? String
+
+    actual val time: String = ""
+    actual val isNightly: Boolean = false
+    @OptIn(kotlin.experimental.ExperimentalNativeApi::class)
+    actual val isDebug: Boolean = kotlin.native.Platform.isDebugBinary
+    actual val packageName: String = NSBundle.mainBundle.bundleIdentifier ?: "dev.danielc.fudge"
+    actual val version: String = info("CFBundleShortVersionString") ?: "0"
+    actual val osVersion: String = "iOS ${UIDevice.currentDevice.systemVersion}"
 }

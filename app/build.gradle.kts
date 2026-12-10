@@ -39,7 +39,7 @@ tasks.named("preBuild") {
 kotlin {
     androidTarget()
     iosArm64()
-    //iosSimulatorArm64()
+    iosSimulatorArm64()
 
     targets.withType<org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget>().configureEach {
         binaries.framework {
@@ -71,6 +71,9 @@ kotlin {
             implementation(libs.lifecycle.viewmodel.compose)
             implementation(libs.lifecycle.runtime.compose)
         }
+        iosMain.dependencies {
+            implementation(libs.androidx.sqlite.bundled)
+        }
         androidMain.dependencies {
             implementation(project(":library-client-rtsp"))
         }
@@ -95,7 +98,7 @@ kotlin {
 
 dependencies {
     add("kspAndroid", libs.androidx.room.compiler)
-    //add("kspIosSimulatorArm64", libs.androidx.room.compiler)
+    add("kspIosSimulatorArm64", libs.androidx.room.compiler)
     //add("kspIosX64", libs.androidx.room.compiler)
     add("kspIosArm64", libs.androidx.room.compiler)
 }

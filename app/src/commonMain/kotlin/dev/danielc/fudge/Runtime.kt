@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 
 /**
  * This is used over ViewModel so that it can be easily stowed away and kept running in the background
@@ -113,7 +114,7 @@ object Runtime {
     }
 
     fun findSavedDeviceEntity(id: String): SavedDeviceEntity? {
-        val list = NativeRuntime.getDatabaseNullable()!!.deviceDao().getAllDevicesList()
+        val list = runBlocking { NativeRuntime.getDatabaseNullable()!!.deviceDao().getAllDevicesList() }
         return list.find { it.uniqueIdentifier == id }
     }
 
